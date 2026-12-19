@@ -1,50 +1,69 @@
 ﻿import Link from "next/link";
-import { profile } from "@/data/profile";
+import { profile, formatCoordinate } from "@/data/profile";
 import { education } from "@/data/education";
 import { ambassadorRoles } from "@/data/ambassador";
 import { projects } from "@/data/projects";
 import { certificates } from "@/data/certificates";
 import { badges } from "@/data/badges";
 import { skillGroups } from "@/data/skills";
-import { socials, showConfiguredOnly } from "@/data/socials";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ProjectFilter } from "@/components/project-filter";
 import { CertificateShowcase } from "@/components/certificate-showcase";
 import { PrintButton } from "@/components/print-button";
 import type { ReactNode } from "react";
+import { Reveal } from "@/components/motion/Reveal";
+import { RevealGroup } from "@/components/motion/RevealGroup";
+import { CanvasHost } from "@/components/three/CanvasHost";
+import { Preloader } from "@/components/loading/Preloader";
+import { timeline } from "@/lib/animation/constants";
+import { SplitText } from "@/components/motion/SplitText";
+import { NetworkGrid } from "@/components/social/NetworkGrid";
+import { HeroHud } from "@/components/hero/HeroHud";
 
 export function Navbar() {
   return (
     <header className="topbar">
-      <Link href="/" className="brand mono">
-        <span className="brand-mark">RM</span> RITESH MAURYA{" "}
-        <span className="brand-divider">/</span> PORTFOLIO
-      </Link>
+      <Reveal delay={timeline.navbar}>
+        <Link href="/" className="brand mono">
+          <span className="brand-mark">RM</span> RITESH MAURYA{" "}
+          <span className="brand-divider">/</span> PORTFOLIO
+        </Link>
+      </Reveal>
       <nav aria-label="Main navigation">
-        <Link href="/#systems">Systems</Link>
-        <Link href="/projects">Projects</Link>
-        <Link href="/resume">Resume</Link>
-        <Link href="/contact">Contact</Link>
+        <RevealGroup className="nav-reveal-group" delay={timeline.navbar}>
+          <Link href="/#systems">Systems</Link>
+          <Link href="/projects">Projects</Link>
+          <Link href="/resume">Resume</Link>
+          <Link href="/contact">Contact</Link>
+        </RevealGroup>
       </nav>
-      <ThemeToggle />
+      <Reveal delay={timeline.navbar + 0.25}>
+        <ThemeToggle />
+      </Reveal>
     </header>
   );
 }
 export function Footer() {
   return (
     <footer className="footer">
-      <div className="footer-line">
-        <span className="mono">END OF TRANSMISSION // RM-01</span>
-        <span>Â© Ritesh Maurya</span>
-        <Link href="#top">Back to top â†‘</Link>
-      </div>
-      <Network compact />
+      <Reveal>
+        <div className="footer-line">
+          <span className="mono">END OF TRANSMISSION // RM-01</span>
+          <span>© Ritesh Maurya</span>
+          <Link href="#top">Back to top ↑</Link>
+        </div>
+      </Reveal>
+      <Reveal delay={0.12}>
+        <Network compact />
+      </Reveal>
     </footer>
   );
 }
 export function Shell({ children }: { children: ReactNode }) {
   return (
     <>
+      <CanvasHost />
+      <Preloader />
       <Navbar />
       <main>{children}</main>
       <Footer />
@@ -65,16 +84,32 @@ function Section({
   className?: string;
 }) {
   return (
-    <section id={id} className={`section ${className}`}>
-      <div className="section-head">
-        <span className="mono eyebrow">
-          {code} <i>{"//"}</i> {title.toUpperCase()}
-        </span>
-        <span className="section-rule" />
-      </div>
-      {children}
+    <section
+      id={id}
+      className={`section ${className}`}
+      data-scene-section={sectionKey(title)}
+    >
+      <Reveal>
+        <div className="section-head">
+          <span className="mono eyebrow">
+            <SplitText text={`${code} // ${title.toUpperCase()}`} />
+          </span>
+          <span className="section-rule" />
+        </div>
+      </Reveal>
+      <Reveal delay={timeline.sectionStep}>
+        <div className="section-content">{children}</div>
+      </Reveal>
     </section>
   );
+}
+function sectionKey(title: string) {
+  const normalized = title.toLowerCase();
+  if (normalized.startsWith("ambassador")) return "ambassador";
+  if (normalized.startsWith("badge")) return "badges";
+  if (normalized.startsWith("network")) return "social";
+  if (normalized.startsWith("selected project")) return "projects";
+  return normalized.split(" ")[0];
 }
 function Card({
   children,
@@ -83,142 +118,132 @@ function Card({
   children: ReactNode;
   className?: string;
 }) {
-  return <article className={`hud-card ${className}`}>{children}</article>;
+  return (
+    <article className={`hud-card ${className}`}>
+      <RevealGroup className="card-inner">{children}</RevealGroup>
+    </article>
+  );
 }
 export function ProjectCards({ limit }: { limit?: number }) {
   return (
     <div className="project-grid">
       {projects.slice(0, limit).map((p, i) => (
-        <Card key={p.slug}>
-          <div className="card-meta mono">
-            <span>PRJ.{String(i + 1).padStart(2, "0")}</span>
-            <span
-              className={`status status-${p.status.toLowerCase().replaceAll(" ", "-")}`}
-            >
-              {p.status}
-            </span>
-          </div>
-          <h3>{p.name}</h3>
-          <p>{p.description}</p>
-          <div className="tag-row">
-            {p.stack.map((t) => (
-              <span className="tag mono" key={t}>
-                {t}
+        <Reveal key={p.slug} order={i}>
+          <Card>
+            <div className="card-meta mono">
+              <span>PRJ.{String(i + 1).padStart(2, "0")}</span>
+              <span
+                className={`status status-${p.status.toLowerCase().replaceAll(" ", "-")}`}
+              >
+                {p.status}
               </span>
-            ))}
-          </div>
-          <div className="card-links">
-            <span className="mono">LINKS</span>
-            {p.live !== "#" ? (
-              <a href={p.live} target="_blank" rel="noreferrer">
-                LIVE â†—
-              </a>
-            ) : (
-              <span className="todo mono">LIVE: TODO</span>
-            )}
-            {p.github !== "#" ? (
-              <a href={p.github}>GITHUB â†—</a>
-            ) : (
-              <span className="todo mono">GITHUB: TODO</span>
-            )}
-          </div>
-        </Card>
+            </div>
+            <h3>{p.name}</h3>
+            <p>{p.description}</p>
+            <div className="tag-row">
+              {p.stack.map((t) => (
+                <span className="tag mono" key={t}>
+                  {t}
+                </span>
+              ))}
+            </div>
+            <div className="card-links">
+              <span className="mono">LINKS</span>
+              {p.live !== "#" ? (
+                <a href={p.live} target="_blank" rel="noreferrer">
+                  LIVE ↗
+                </a>
+              ) : (
+                <span className="todo mono">LIVE: TODO</span>
+              )}
+              {p.github !== "#" ? (
+                <a href={p.github}>GITHUB ↗</a>
+              ) : (
+                <span className="todo mono">GITHUB: TODO</span>
+              )}
+            </div>
+          </Card>
+        </Reveal>
       ))}
     </div>
   );
 }
 export function Network({ compact = false }: { compact?: boolean }) {
-  return (
-    <div className={`network ${compact ? "network-compact" : ""}`}>
-      {socials
-        .filter((s) => !showConfiguredOnly || s.url !== "#")
-        .map((s) => (
-          <a
-            key={s.id}
-            className="network-tile mono"
-            href={s.url}
-            aria-label={`${s.label}: ${s.handle}`}
-            title={s.label}
-          >
-            <span>{s.icon}</span>
-            {!compact && <small>{s.label}</small>}
-          </a>
-        ))}
-    </div>
-  );
+  return <NetworkGrid compact={compact} />;
 }
 export function HomeContent() {
   return (
     <>
       <section className="hero" id="top">
         <div className="hero-copy">
-          <div className="mono eyebrow">
-            <span className="pulse" /> SYS.01 {"//"} IDENTITY{" "}
-            <span className="hero-index">BUILD 2026.12</span>
-          </div>
-          <p className="hero-kicker mono">HUMAN / MACHINE INTERFACE</p>
-          <h1>
-            Ritesh
-            <br />
-            <span>Maurya</span>
-            <b className="cursor">_</b>
-          </h1>
-          <p className="role-line">
-            Full-Stack Developer <span className="accent">{"//"}</span> Computer
-            Science Student
-          </p>
-          <div className="hero-status mono">
-            <span>STATUS: ONLINE</span>
-            <i /> OPEN TO OPPORTUNITIES
-          </div>
-          <p className="hero-intro">
-            Building across the web, cloud, and emerging technology.
-          </p>
-          <div className="button-row">
-            <Link className="button button-primary" href="/projects">
-              View Projects <span>â†—</span>
-            </Link>
-            <Link className="button" href="/resume">
-              Download Resume <span>â†“</span>
-            </Link>
-            <Link className="button button-quiet" href="/contact">
-              Contact <span>â†’</span>
-            </Link>
-          </div>
-        </div>
-        <div className="scanner" aria-label="Abstract profile scanner frame">
-          <div className="scanner-top mono">
-            SUBJECT: RM-001 <span>â— LIVE</span>
-          </div>
-          <div className="scan-portrait">
-            <div className="scan-circle" />
-            <div className="portrait-initials">
-              R<span>M</span>
+          <Reveal delay={timeline.heroLabel}>
+            <div className="mono eyebrow">
+              <span className="pulse" /> SYS.01 {"//"} IDENTITY{" "}
+              <span className="hero-index">BUILD 2026.12</span>
             </div>
-            <div className="face-line" />
-            <div className="circuit circuit-a" />
-            <div className="circuit circuit-b" />
-            <span className="scan-cross cross-a">+</span>
-            <span className="scan-cross cross-b">+</span>
+          </Reveal>
+          <Reveal delay={timeline.core}>
+            <p className="hero-kicker mono">HUMAN / MACHINE INTERFACE</p>
+          </Reveal>
+          <Reveal delay={timeline.heroName}>
+            <h1>
+              <SplitText text="Ritesh" />
+              <br />
+              <span>
+                <SplitText text="Maurya" />
+              </span>
+              <b className="cursor">_</b>
+            </h1>
+          </Reveal>
+          <Reveal delay={timeline.heroRole}>
+            <p className="role-line">
+              Full-Stack Developer <span className="accent">{"//"}</span>{" "}
+              Computer Science Student
+            </p>
+            <div className="hero-status mono">
+              <span>STATUS: ONLINE</span>
+              <i /> OPEN TO OPPORTUNITIES
+            </div>
+            <p className="hero-intro">
+              Building across the web, cloud, and emerging technology.
+            </p>
+          </Reveal>
+          <Reveal delay={timeline.heroActions}>
+            <div className="button-row">
+              <Reveal order={0}>
+                <Link className="button button-primary" href="/projects">
+                  View Projects <span>↗</span>
+                </Link>
+              </Reveal>
+              <Reveal order={1}>
+                <Link className="button" href="/resume">
+                  Download Resume <span>↓</span>
+                </Link>
+              </Reveal>
+              <Reveal order={2}>
+                <Link className="button button-quiet" href="/contact">
+                  Contact <span>→</span>
+                </Link>
+              </Reveal>
+            </div>
+          </Reveal>
+        </div>
+        <HeroHud />
+        <Reveal delay={timeline.heroHint}>
+          <div className="hero-coordinate mono">
+            {formatCoordinate(profile.hud.latitude, "latitude")}
+            <br />
+            {formatCoordinate(profile.hud.longitude, "longitude")}
           </div>
-          <div className="scanner-bottom mono">
-            <span>LAT 25.3176Â° N</span>
-            <span>LOC / {profile.basedIn.toUpperCase()}</span>
+        </Reveal>
+        <Reveal delay={timeline.heroHint}>
+          <div className="hero-bottom mono">
+            <span>SCROLL TO EXPLORE</span>
+            <span>
+              SYS STATUS <b>ALL NOMINAL</b>
+            </span>
           </div>
-          <div className="scanner-tick tick-1" />
-          <div className="scanner-tick tick-2" />
-        </div>
-        <div className="hero-coordinate mono">
-          25Â° 19&apos; 03.4&quot;N
-          <br />
-          83Â° 00&apos; 28.7&quot;E
-        </div>
-        <div className="hero-bottom mono">
-          <span>SCROLL TO EXPLORE</span>
-          <span>
-            SYS STATUS <b>ALL NOMINAL</b>
-          </span>
-        </div>
+        </Reveal>
       </section>
       <div id="systems" className="content-wrap">
         <Section code="SYS.02" title="About">
@@ -243,7 +268,7 @@ export function HomeContent() {
                 </div>
                 <div>
                   <span className="mono">FOCUS</span>
-                  <b>{profile.interests.join(" Â· ")}</b>
+                  <b>{profile.interests.join(" · ")}</b>
                 </div>
               </div>
               <p className="competition mono">
@@ -255,37 +280,41 @@ export function HomeContent() {
         <Section code="SYS.03" title="Skills">
           <div className="skill-grid">
             {skillGroups.map((group, i) => (
-              <Card key={group.name}>
-                <div className="card-meta mono">
-                  <span>0{i + 1} / MODULE</span>
-                  <span className="skill-diamond">â—‡</span>
-                </div>
-                <h3>{group.name}</h3>
-                <div className="tag-row">
-                  {group.items.map((item) => (
-                    <span className="tag mono" key={item}>
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              </Card>
+              <Reveal key={group.name} order={i}>
+                <Card>
+                  <div className="card-meta mono">
+                    <span>0{i + 1} / MODULE</span>
+                    <span className="skill-diamond">◇</span>
+                  </div>
+                  <h3>{group.name}</h3>
+                  <div className="tag-row">
+                    {group.items.map((item) => (
+                      <span className="tag mono" key={item}>
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                </Card>
+              </Reveal>
             ))}
           </div>
         </Section>
         <Section code="SYS.04" title="Ambassador Positions">
           <div className="ambassador-grid">
             {ambassadorRoles.map((role, i) => (
-              <Card key={role.role} className="ambassador-card">
-                <span className="org-stamp mono">
-                  {role.organization.slice(0, 2).toUpperCase()}
-                </span>
-                <span className="mono eyebrow">ROLE 0{i + 1}</span>
-                <h3>{role.role}</h3>
-                <div className="card-meta mono">
-                  <span>{role.organization}</span>
-                  {role.year && <span>{role.year}</span>}
-                </div>
-              </Card>
+              <Reveal key={role.role} order={i}>
+                <Card className="ambassador-card">
+                  <span className="org-stamp mono">
+                    {role.organization.slice(0, 2).toUpperCase()}
+                  </span>
+                  <span className="mono eyebrow">ROLE 0{i + 1}</span>
+                  <h3>{role.role}</h3>
+                  <div className="card-meta mono">
+                    <span>{role.organization}</span>
+                    {role.year && <span>{role.year}</span>}
+                  </div>
+                </Card>
+              </Reveal>
             ))}
           </div>
         </Section>
@@ -295,16 +324,18 @@ export function HomeContent() {
         <Section code="SYS.06" title="Badge Wall">
           <div className="badge-grid">
             {badges.slice(0, 6).map((badge, i) => (
-              <Card key={i} className="badge-card">
-                <div className="badge-emblem">â—‡</div>
-                <div>
-                  <span className="mono eyebrow">BADGE / 0{i + 1}</span>
-                  <h3>{badge.name}</h3>
-                  <p>
-                    {badge.issuer} Â· {badge.date}
-                  </p>
-                </div>
-              </Card>
+              <Reveal key={i} order={i}>
+                <Card className="badge-card">
+                  <div className="badge-emblem">◇</div>
+                  <div>
+                    <span className="mono eyebrow">BADGE / 0{i + 1}</span>
+                    <h3>{badge.name}</h3>
+                    <p>
+                      {badge.issuer} · {badge.date}
+                    </p>
+                  </div>
+                </Card>
+              </Reveal>
             ))}
           </div>
         </Section>
@@ -322,7 +353,7 @@ export function HomeContent() {
           <ProjectCards limit={3} />
           <div className="section-action">
             <Link href="/projects" className="text-link mono">
-              ACCESS PROJECT ARCHIVE â†—
+              ACCESS PROJECT ARCHIVE ↗
             </Link>
           </div>
         </Section>
@@ -334,7 +365,7 @@ export function HomeContent() {
             in mind?
           </h2>
           <Link href="/contact" className="button button-primary">
-            Initiate Contact <span>â†’</span>
+            Initiate Contact <span>→</span>
           </Link>
           <span className="cta-coordinate mono">CHANNEL: AVAILABLE</span>
         </section>
@@ -419,11 +450,13 @@ export function ProjectsPage() {
   return (
     <div className="content-wrap subpage">
       <div className="page-intro">
-        <span className="mono eyebrow">SYS.11 // PROJECT ARCHIVE</span>
-        <h1>
-          Build log<span className="accent">.</span>
-        </h1>
-        <p>Projects, experiments, and systems in progress.</p>
+        <Reveal>
+          <span className="mono eyebrow">SYS.11 // PROJECT ARCHIVE</span>
+          <h1>
+            Build log<span className="accent">.</span>
+          </h1>
+          <p>Projects, experiments, and systems in progress.</p>
+        </Reveal>
       </div>
       <ProjectFilter />
     </div>
@@ -433,28 +466,32 @@ export function ResumePage() {
   return (
     <div className="content-wrap subpage resume-page">
       <div className="page-intro">
-        <span className="mono eyebrow">SYS.12 // PERSONNEL FILE</span>
-        <h1>
-          Resume<span className="accent">.</span>
-        </h1>
-        <p>
-          {profile.name} Â· {profile.role}
-        </p>
-        <PrintButton />
+        <Reveal>
+          <span className="mono eyebrow">SYS.12 // PERSONNEL FILE</span>
+          <h1>
+            Resume<span className="accent">.</span>
+          </h1>
+          <p>
+            {profile.name} · {profile.role}
+          </p>
+          <PrintButton />
+        </Reveal>
       </div>
       <Section code="01" title="Education">
-        {education.map((e) => (
-          <div key={e.institution} className="resume-row">
-            <div>
-              <h3>{e.institution}</h3>
-              <p>
-                {e.program} Â· {e.detail}
-              </p>
+        {education.map((e, index) => (
+          <Reveal key={e.institution} order={index}>
+            <div className="resume-row">
+              <div>
+                <h3>{e.institution}</h3>
+                <p>
+                  {e.program} · {e.detail}
+                </p>
+              </div>
+              <div className="mono">
+                {e.period} {e.showMarks && `· ${e.result}`}
+              </div>
             </div>
-            <div className="mono">
-              {e.period} {e.showMarks && `Â· ${e.result}`}
-            </div>
-          </div>
+          </Reveal>
         ))}
       </Section>
       <Section code="02" title="Skills">
@@ -465,11 +502,13 @@ export function ResumePage() {
         </p>
       </Section>
       <Section code="03" title="Community">
-        {ambassadorRoles.map((r) => (
-          <div className="resume-row" key={r.role}>
-            <h3>{r.role}</h3>
-            <span className="mono">{r.year}</span>
-          </div>
+        {ambassadorRoles.map((r, index) => (
+          <Reveal key={r.role} order={index}>
+            <div className="resume-row">
+              <h3>{r.role}</h3>
+              <span className="mono">{r.year}</span>
+            </div>
+          </Reveal>
         ))}
       </Section>
       <Section code="04" title="Projects">
@@ -477,7 +516,7 @@ export function ResumePage() {
       </Section>
       <Section code="05" title="Certificates">
         <p>
-          {certificates[0].title} Â· {certificates[0].issuer} Â·{" "}
+          {certificates[0].title} · {certificates[0].issuer} ·{" "}
           {certificates[0].date}
         </p>
       </Section>
@@ -488,12 +527,14 @@ export async function ContactPage({ sent }: { sent?: string }) {
   return (
     <div className="content-wrap subpage">
       <div className="page-intro">
-        <span className="mono eyebrow">SYS.13 // CONTACT TERMINAL</span>
-        <h1>
-          Open a<br />
-          channel<span className="accent">.</span>
-        </h1>
-        <p>Send a message through the contact terminal.</p>
+        <Reveal>
+          <span className="mono eyebrow">SYS.13 // CONTACT TERMINAL</span>
+          <h1>
+            Open a<br />
+            channel<span className="accent">.</span>
+          </h1>
+          <p>Send a message through the contact terminal.</p>
+        </Reveal>
       </div>
       {sent === "1" && (
         <p className="form-success" role="status">
@@ -506,14 +547,16 @@ export async function ContactPage({ sent }: { sent?: string }) {
         </p>
       )}
       <form className="contact-form" action="/api/contact" method="post">
-        <label>
-          Name
-          <input name="name" required maxLength={100} />
-        </label>
-        <label>
-          Email
-          <input name="email" type="email" required maxLength={254} />
-        </label>
+        <RevealGroup className="contact-form-fields">
+          <label>
+            Name
+            <input name="name" required maxLength={100} />
+          </label>
+          <label>
+            Email
+            <input name="email" type="email" required maxLength={254} />
+          </label>
+        </RevealGroup>
         <label>
           Subject
           <input name="subject" required maxLength={160} />
@@ -523,7 +566,7 @@ export async function ContactPage({ sent }: { sent?: string }) {
           <textarea name="message" rows={6} required maxLength={5000} />
         </label>
         <button className="button button-primary" type="submit">
-          Send message <span>â†’</span>
+          Send message <span>→</span>
         </button>
         <p className="mono form-note">
           FORM STATUS: STUB · NO MESSAGE STORAGE CONFIGURED

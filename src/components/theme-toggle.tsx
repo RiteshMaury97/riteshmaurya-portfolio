@@ -1,5 +1,7 @@
 "use client";
+import { useSceneStore } from "@/components/three/useSceneStore";
 export function ThemeToggle() {
+  const setTheme = useSceneStore((state) => state.setTheme);
   return (
     <button
       className="theme-toggle mono"
@@ -9,7 +11,12 @@ export function ThemeToggle() {
           ? "dark"
           : "light";
         document.documentElement.classList.toggle("light", next === "light");
-        localStorage.setItem("theme", next);
+        try {
+          localStorage.setItem("theme", next);
+        } catch {
+          /* storage is optional */
+        }
+        setTheme(next);
       }}
     >
       THEME / <span aria-hidden="true">◐</span>

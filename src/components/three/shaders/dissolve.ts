@@ -1,0 +1,1 @@
+export const dissolveFragmentShader = `uniform float uProgress; uniform vec3 uColor; varying vec2 vUv; void main(){float noise=fract(sin(dot(vUv,vec2(12.9898,78.233)))*43758.5453);float alpha=smoothstep(uProgress-0.08,uProgress+0.08,noise);gl_FragColor=vec4(uColor,alpha);}`;
