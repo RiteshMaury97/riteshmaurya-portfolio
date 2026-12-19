@@ -40,14 +40,24 @@ export function GridFloor() {
     return () => window.removeEventListener("pointerdown", handleClick);
   }, []);
   useFrame(({ clock }, delta) => {
-    if (bootFinished && revealStart.current === null) revealStart.current = clock.elapsedTime;
+    if (bootFinished && revealStart.current === null)
+      revealStart.current = clock.elapsedTime;
     if (material.current) {
       if (!reduced) material.current.uniforms.uTime.value = clock.elapsedTime;
       material.current.uniforms.uReveal.value = !bootFinished
         ? 0
         : reduced
           ? 1
-          : Math.max(0, Math.min(1, (clock.elapsedTime - (revealStart.current ?? clock.elapsedTime) - timeline.hudGridAndFirstRing) / 0.55));
+          : Math.max(
+              0,
+              Math.min(
+                1,
+                (clock.elapsedTime -
+                  (revealStart.current ?? clock.elapsedTime) -
+                  timeline.hudGridAndFirstRing) /
+                  0.55,
+              ),
+            );
       material.current.uniforms.uPulse.value = pulseAt.current;
       material.current.uniforms.uOrigin.value.copy(origin.current);
       targetColor.set(
@@ -55,10 +65,7 @@ export function GridFloor() {
           ? sceneConfig.palette.dark.cyan
           : sceneConfig.palette.light.cyan,
       );
-      currentColor.lerp(
-        targetColor,
-        Math.min(1, delta / sceneConfig.themeTransition),
-      );
+      currentColor.lerp(targetColor, 1 - Math.exp(-delta * 9));
       material.current.uniforms.uColor.value.copy(currentColor);
     }
   });

@@ -1,5 +1,5 @@
 ﻿import Link from "next/link";
-import { profile, formatCoordinate } from "@/data/profile";
+import { profile } from "@/data/profile";
 import { education } from "@/data/education";
 import { ambassadorRoles } from "@/data/ambassador";
 import { projects } from "@/data/projects";
@@ -230,15 +230,21 @@ export function HomeContent() {
         </div>
         <HeroHud />
         <Reveal delay={timeline.heroHint}>
-          <div className="hero-coordinate mono">
-            {formatCoordinate(profile.hud.latitude, "latitude")}
-            <br />
-            {formatCoordinate(profile.hud.longitude, "longitude")}
-          </div>
-        </Reveal>
-        <Reveal delay={timeline.heroHint}>
           <div className="hero-bottom mono">
-            <span>SCROLL TO EXPLORE</span>
+            <span className="scroll-hint">
+              <svg
+                aria-hidden="true"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              >
+                <path d="M12 4v16m-7-7 7 7 7-7" />
+              </svg>{" "}
+              SCROLL TO EXPLORE
+            </span>
             <span>
               SYS STATUS <b>ALL NOMINAL</b>
             </span>

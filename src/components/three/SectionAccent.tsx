@@ -4,6 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { useSceneStore } from "./useSceneStore";
 import { socials } from "@/data/socials";
+import { sceneConfig } from "@/lib/animation/constants";
 
 export function SectionAccent() {
   const group = useRef<THREE.Group>(null);
@@ -11,15 +12,46 @@ export function SectionAccent() {
   const theme = useSceneStore((state) => state.theme);
   const reduced = useSceneStore((state) => state.reducedMotion);
   const hoveredSocial = useSceneStore((state) => state.hoveredSocial);
+  const targetColor = useRef(new THREE.Color());
   useFrame(({ clock }, delta) => {
     if (group.current && !reduced) {
       group.current.rotation.y += delta * 0.16;
       group.current.rotation.x = Math.sin(clock.elapsedTime * 0.22) * 0.12;
     }
+    group.current?.traverse((object) => {
+      const rawMaterial = (object as THREE.Mesh).material;
+      if (!rawMaterial) return;
+      (Array.isArray(rawMaterial) ? rawMaterial : [rawMaterial]).forEach(
+        (material) => {
+          if (
+            !("color" in material) ||
+            !(material.color instanceof THREE.Color)
+          )
+            return;
+          const role =
+            (material.userData.paletteRole as
+              | "primary"
+              | "secondary"
+              | undefined) ??
+            (material.color.g < 0.7 ? "secondary" : "primary");
+          material.userData.paletteRole = role;
+          const target =
+            theme === "dark"
+              ? role === "secondary"
+                ? sceneConfig.palette.dark.amber
+                : sceneConfig.palette.dark.cyan
+              : role === "secondary"
+                ? sceneConfig.palette.light.amber
+                : sceneConfig.palette.light.cyan;
+          targetColor.current.set(target);
+          material.color.lerp(targetColor.current, 1 - Math.exp(-delta * 9));
+        },
+      );
+    });
   });
   if (["hero", "resume"].includes(section)) return null;
-  const color = theme === "dark" ? "#70f0df" : "#087e82";
-  const amber = theme === "dark" ? "#ffae55" : "#b85c13";
+  const color = sceneConfig.palette.dark.cyan;
+  const amber = sceneConfig.palette.dark.amber;
   const about = section === "about";
   const skills = section === "skills" || section === "github";
   const ambassador = section === "ambassador";

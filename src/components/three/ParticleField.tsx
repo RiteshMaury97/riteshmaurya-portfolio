@@ -10,9 +10,7 @@ export function ParticleField() {
   const quality = useSceneStore((state) => state.quality);
   const theme = useSceneStore((state) => state.theme);
   const count =
-    quality === "high" && theme === "dark"
-      ? sceneConfig.particles.high
-      : sceneConfig.particles.low;
+    quality === "high" ? sceneConfig.particles.high : sceneConfig.particles.low;
   const [positions, phases] = useMemo(() => {
     const values = new Float32Array(count * 3);
     const offsets = new Float32Array(count);
@@ -29,13 +27,12 @@ export function ParticleField() {
     return [values, offsets];
   }, [count]);
   const pointer = useRef(new THREE.Vector2());
-  const cyan =
-    theme === "dark"
-      ? sceneConfig.palette.dark.cyan
-      : sceneConfig.palette.light.cyan;
+  const cyan = sceneConfig.palette.dark.cyan;
   const reducedMotion = useSceneStore((state) => state.reducedMotion);
   const scrollProgress = useSceneStore((state) => state.scrollProgress);
   const priorScroll = useRef(scrollProgress);
+  const particleColor = useRef<THREE.PointsMaterial>(null);
+  const targetColor = useMemo(() => new THREE.Color(), []);
 
   useEffect(() => {
     const move = (event: PointerEvent) => {
@@ -49,6 +46,13 @@ export function ParticleField() {
   }, []);
 
   useFrame(({ clock }, delta) => {
+    targetColor.set(
+      theme === "dark"
+        ? sceneConfig.palette.dark.cyan
+        : sceneConfig.palette.light.cyan,
+    );
+    if (particleColor.current)
+      particleColor.current.color.lerp(targetColor, 1 - Math.exp(-delta * 9));
     const scrollVelocity =
       Math.abs(scrollProgress - priorScroll.current) / Math.max(delta, 0.001);
     priorScroll.current = scrollProgress;
@@ -80,6 +84,7 @@ export function ParticleField() {
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
       <pointsMaterial
+        ref={particleColor}
         color={cyan}
         size={0.017}
         transparent
