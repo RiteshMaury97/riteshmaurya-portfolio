@@ -1,1 +1,0 @@
-export const glitchFragmentShader = `uniform float uTime; varying vec2 vUv; void main(){float band=step(0.92,fract(vUv.y*28.0+uTime*3.0));float shift=sin(uTime*18.0+vUv.y*90.0)*0.004*band;gl_FragColor=vec4(vec3(0.44+shift,0.94,0.87),band*0.3);}`;

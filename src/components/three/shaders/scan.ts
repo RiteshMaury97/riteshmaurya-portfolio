@@ -1,2 +1,0 @@
-export const scanVertexShader = `varying vec3 vLocal; void main(){vLocal=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`;
-export const scanFragmentShader = `uniform float uTime; uniform vec3 uColor; varying vec3 vLocal; void main(){float sweep=mod(uTime*0.42,2.0)-1.0;float band=1.0-smoothstep(0.0,0.12,abs(vLocal.y-sweep));float scanline=step(0.93,fract((vLocal.y+1.0)*32.0));float alpha=(band*0.24+scanline*0.04);gl_FragColor=vec4(uColor,alpha);}`;
