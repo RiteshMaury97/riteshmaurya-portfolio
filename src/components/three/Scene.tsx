@@ -1,6 +1,6 @@
 "use client";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { sceneConfig } from "@/lib/animation/constants";
 import { useSceneStore } from "./useSceneStore";
@@ -9,6 +9,28 @@ import { ParticleField } from "./ParticleField";
 import { GridFloor } from "./GridFloor";
 import { CircuitLines } from "./CircuitLines";
 import { SectionAccent } from "./SectionAccent";
+
+function SceneLighting() {
+  const theme = useSceneStore((state) => state.theme);
+  const light = useRef<THREE.PointLight>(null);
+  const targetColor = useMemo(() => new THREE.Color(), []);
+  useFrame(() => {
+    targetColor.set(
+      theme === "dark"
+        ? sceneConfig.palette.dark.cyan
+        : sceneConfig.palette.light.cyan,
+    );
+    light.current?.color.lerp(targetColor, 0.12);
+  });
+  return (
+    <pointLight
+      ref={light}
+      position={[3, 2, 4]}
+      intensity={1.2}
+      color={sceneConfig.palette.dark.cyan}
+    />
+  );
+}
 
 function CameraRig() {
   const active = useSceneStore((state) => state.activeSection);
@@ -43,7 +65,6 @@ function CameraRig() {
 
 export default function Scene({ active = true }: { active?: boolean }) {
   const setQuality = useSceneStore((state) => state.setQuality);
-  const theme = useSceneStore((state) => state.theme);
   const quality = useSceneStore((state) => state.quality);
   const reducedMotion = useSceneStore((state) => state.reducedMotion);
   useEffect(() => {
@@ -74,11 +95,7 @@ export default function Scene({ active = true }: { active?: boolean }) {
     >
       <Suspense fallback={null}>
         <ambientLight intensity={0.7} />
-        <pointLight
-          position={[3, 2, 4]}
-          intensity={1.2}
-          color={theme === "dark" ? "#70f0df" : "#087e82"}
-        />
+        <SceneLighting />
         <GridFloor />
         <ParticleField />
         <CyborgCore />

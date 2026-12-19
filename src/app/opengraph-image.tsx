@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { sceneConfig } from "@/lib/animation/constants";
 export const alt = "Ritesh Maurya — Full-Stack Developer";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -12,15 +13,20 @@ export default function Image() {
         flexDirection: "column",
         justifyContent: "center",
         padding: 80,
-        backgroundColor: "#081014",
-        color: "#e5f0ec",
+        backgroundColor: sceneConfig.palette.dark.base,
+        color: sceneConfig.palette.dark.text,
         fontFamily: "sans-serif",
-        backgroundImage:
-          "linear-gradient(90deg,#1d343a 1px,transparent 1px),linear-gradient(#1d343a 1px,transparent 1px)",
+        backgroundImage: `linear-gradient(90deg,${sceneConfig.palette.dark.line} 1px,transparent 1px),linear-gradient(${sceneConfig.palette.dark.line} 1px,transparent 1px)`,
         backgroundSize: "48px 48px",
       }}
     >
-      <div style={{ color: "#70f0df", fontSize: 22, fontFamily: "monospace" }}>
+      <div
+        style={{
+          color: sceneConfig.palette.dark.cyan,
+          fontSize: 22,
+          fontFamily: "monospace",
+        }}
+      >
         SYS.01 // IDENTITY
       </div>
       <div
@@ -33,7 +39,13 @@ export default function Image() {
       >
         Ritesh Maurya
       </div>
-      <div style={{ fontSize: 32, color: "#9dafad", marginTop: 20 }}>
+      <div
+        style={{
+          fontSize: 32,
+          color: sceneConfig.palette.dark.muted,
+          marginTop: 20,
+        }}
+      >
         Full-Stack Developer
       </div>
     </div>,

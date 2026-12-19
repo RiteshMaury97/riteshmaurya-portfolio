@@ -29,7 +29,21 @@ export const motionTokens = {
 
 export const sceneConfig = {
   palette: {
-    dark: { cyan: "#70f0df", amber: "#ffae55", base: "#081014" },
+    dark: {
+      cyan: "#18e6ff",
+      soft: "#7af0ff",
+      amber: "#ff7a1a",
+      tertiary: "#c44dff",
+      hot: "#ff3d8b",
+      success: "#5cff9d",
+      glow: "rgba(24,230,255,0.45)",
+      base: "#070b1a",
+      deep: "#040612",
+      grid: "rgba(90,120,255,0.10)",
+      text: "#eef3ff",
+      muted: "#a7b6dd",
+      line: "#243263",
+    },
     light: { cyan: "#087e82", amber: "#b85c13", base: "#eef3f0" },
   },
   particles: { high: 1800, low: 420 },

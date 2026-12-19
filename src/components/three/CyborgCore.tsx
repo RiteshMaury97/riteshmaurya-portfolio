@@ -32,6 +32,7 @@ export function CyborgCore() {
   const wireGeometry = useRef<THREE.IcosahedronGeometry>(null);
   const coreMaterial = useRef<THREE.MeshStandardMaterial>(null);
   const ringMaterials = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
+  const satelliteMaterials = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
   const { size } = useThree();
   useEffect(() => {
     assemblyStart.current = null;
@@ -59,6 +60,15 @@ export function CyborgCore() {
       ),
     [theme],
   );
+  const targetTertiary = useMemo(
+    () =>
+      new THREE.Color(
+        theme === "dark"
+          ? sceneConfig.palette.dark.tertiary
+          : sceneConfig.palette.light.cyan,
+      ),
+    [theme],
+  );
   useEffect(() => {
     const move = (event: PointerEvent) =>
       pointer.current.set(
@@ -69,7 +79,7 @@ export function CyborgCore() {
     return () => window.removeEventListener("pointermove", move);
   }, []);
   useFrame(({ clock }, delta) => {
-    const colorStep = Math.min(1, delta / sceneConfig.themeTransition);
+    const colorStep = 1 - Math.exp(-delta * 9);
     if (wireMaterial.current)
       wireMaterial.current.color.lerp(targetCyan, colorStep);
     if (coreMaterial.current) {
@@ -78,7 +88,18 @@ export function CyborgCore() {
     }
     ringMaterials.current.forEach((material, index) => {
       if (material)
+        material.color.lerp(
+          index === 0 ? targetCyan : index === 1 ? targetAmber : targetTertiary,
+          colorStep,
+        );
+    });
+    satelliteMaterials.current.forEach((material, index) => {
+      if (material)
         material.color.lerp(index === 1 ? targetAmber : targetCyan, colorStep);
+    });
+    fragmentMeshes.current.forEach((mesh) => {
+      const material = mesh?.material as THREE.MeshStandardMaterial | undefined;
+      if (material) material.color.lerp(targetCyan, colorStep);
     });
     if (scanMaterial.current) {
       scanMaterial.current.uniforms.uTime.value = reducedMotion
@@ -264,7 +285,9 @@ export function CyborgCore() {
               color={
                 index === 1
                   ? sceneConfig.palette.dark.amber
-                  : sceneConfig.palette.dark.cyan
+                  : index === 2
+                    ? sceneConfig.palette.dark.tertiary
+                    : sceneConfig.palette.dark.cyan
               }
               transparent
               opacity={0}
@@ -279,6 +302,9 @@ export function CyborgCore() {
                   ? sceneConfig.palette.dark.amber
                   : sceneConfig.palette.dark.cyan
               }
+              ref={(material) => {
+                satelliteMaterials.current[index] = material;
+              }}
               transparent
               opacity={0.9}
               depthWrite={false}
